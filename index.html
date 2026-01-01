@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome To Aru's Currency Converter</title>
+
+    <style>
+        /* Full-viewport green background and center the converter */
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow-y: hidden; /* prevent vertical scrolling */
+        }
+
+        body {
+         position: relative;
+         font-family: Arial, sans-serif;
+         /* Smooth gradient using requested base color */
+         background: linear-gradient(to bottom, #4e8020 0%, #5f8f24 60%, #8bbf5a 100%);
+         background-attachment: fixed;
+         min-height: 100vh;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         padding: 140px 40px 140px; /* space for fixed title (top) and bottom */
+        }
+
+        /* Page title fixed at top */
+        .page-title {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffffff;
+            font-size: 32px;
+            margin: 0;
+            padding: 6px 12px;
+            font-weight: 700;
+            text-align: center;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        /* 🔵 Dark blue converter box */
+        .box {
+            background-color: #0d47a1; /* dark blue */
+            padding: 30px 28px 44px; /* more bottom padding so button doesn't touch edge */
+            width: 380px;
+            margin: 0 auto; /* keep horizontally centered */
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            color: white;
+            transform: translateY(-120px); /* nudge box up further */
+        }
+
+        /* (old h2 styling removed; page title is positioned at top) */
+
+        /* Inputs, dropdowns, button — uniform size */
+        label {
+            display: block;
+            margin: 12px 0 6px; /* add space above label as well */
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 0; /* labels provide spacing above */
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            color: #0d47a1;
+        }
+
+        /* Accent button styling (coral) to contrast with green background and blue box */
+        button {
+            background-color: #f0a82b; /* coral */
+            color: #ffffff; /* white text for legibility */
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.18s ease;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            display: block;
+            width: 70%;
+            max-width: 320px;
+            margin: 32px auto 0; /* center horizontally and increased space from inputs */
+            padding: 14px 20px; /* larger tappable area */
+            font-size: 18px; /* larger text */
+            border-radius: 10px;
+        }
+
+        button:hover {
+            background-color: #5e4205; /* slightly darker coral on hover */
+        }
+
+        /* Result text */
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1 class="page-title">Welcome To Aru's Currency Converter</h1>
+
+<div class="box">
+
+    <label>From:</label>
+    <select id="from"></select>
+
+    <label>To:</label>
+    <select id="to"></select>
+
+    <label>Amount:</label>
+    <input type="number" id="amount" value="1">
+
+    <button onclick="convert()">Convert</button>
+
+    <div id="result"></div>
+    </div>
+
+<script>
+    // Load currency list from /rates
+    async function loadCurrencies() {
+        const response = await fetch("/rates");
+        const data = await response.json();
+
+        const fromSelect = document.getElementById("from");
+        const toSelect = document.getElementById("to");
+
+        const currencies = new Set();
+        data.rates.forEach(r => {
+            currencies.add(r.from);
+            currencies.add(r.to);
+        });
+
+        currencies.forEach(curr => {
+            fromSelect.innerHTML += `<option value="${curr}">${curr}</option>`;
+            toSelect.innerHTML += `<option value="${curr}">${curr}</option>`;
+        });
+    }
+
+    // Convert using /convert
+    async function convert() {
+        const from = document.getElementById("from").value;
+        const to = document.getElementById("to").value;
+        const amount = document.getElementById("amount").value;
+
+        const response = await fetch(`/convert?from=${from}&to=${to}&amount=${amount}`);
+        const data = await response.json();
+
+        if (data.error) {
+            document.getElementById("result").innerText = "Error: " + data.error;
+        } else {
+            document.getElementById("result").innerText =
+                `${amount} ${from} = ${data.converted_amount} ${to}`;
+        }
+    }
+
+    loadCurrencies();
+</script>
+
+</body>
+</html>
